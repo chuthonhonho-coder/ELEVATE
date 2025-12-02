@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tin tức - Sự kiện {% endblock %}
+{% block header %}
+<nav style="
+    background:#d8302f;
+    padding:10px 0;
+    border-bottom:3px solid #d8302f;
+">
+    <div class="container">
+        <ul style="
+            display:flex;
+            justify-content:center;
+            gap:35px;
+            list-style:none;
+            margin:0;
+            padding:0;
+            font-size:16px;
+            font-weight:600;
+        ">
+            <li><a href="{% url 'index' %}" style="color:white; text-decoration:none;">Trang chủ</a></li>
+            <li><a href="{% url 'about' %}" style="color:white; text-decoration:none;">Về chúng tôi</a></li>
+            <li><a href="{% url 'knowledge' %}" style="color:white; text-decoration:none;">Kiến thức bóng rổ</a></li>
+            <li><a href="{% url 'news' %}" style="color:white; text-decoration:none;">Tin tức - Sự kiện</a></li>
+        </ul>
+    </div>
+</nav>
+{% endblock %}
+
+
+{% block content %}
+      <section id="contant" class="contant main-heading single-blog">
+                     <div class="container">
+<div class="row">
+               <div class="col-md-9">
+                  <div class="feature-post">
+                      {% comment %} Debug Article Image {% endcomment %}
+                     <div class="feature-img">
+    {% if article.image %}
+        <img src="{{ article.image.url }}" alt="{{ article.title }}">
+    {% else %}
+        <img src="{% static 'news/images/profile-img.png' %}" alt="{{ article.title }}">
+    {% endif %}
+</div>
+
+
+
+                     <div class="feature-cont">
+                        <div class="post-people">
+                           <div class="left-profile">
+                              <div class="post-info">
+                                 <span>
+                                    <h4>Tác giả:</strong> {{ article.author.name }}</h4>
+                                    <h5>Ngày đăng:</strong> {{ article.created_at }}</h5>
+                                 </span>
+                              </div>
+                              <span class="share"></span>
+                           </div>
+                        </div>
+                        <div class="post-heading">
+                           <h3>{{ article.title }}</h3>
+                           <div class="post-content">
+                               {{ article.content|linebreaks }}
+                           </div>
+                        </div>
+                     </div>
+                      <!--COMMENT-->
+                      <div class="comment-center">
+                  <div class="comment-header">
+        <h3 class="comment-title">Ý kiến</h3>
+        <div class="comment-separator"></div>
+        <div class="row">
+            <div class="col-lg-12">
+            </div>
+
+            <div class="col-lg-12">
+                <div class="comment-box-submit">
+                </div>
+            </div>
+        </div>
+    </form>
+
+
+                      </div> <!-- đóng .feature-post -->
+    </div>  <!-- đóng .col-md-9 -->
+                   </div> <!-- comment-header -->
+                   </div> <!-- đóng comment-center -->
+               <div class="col-md-3">
+                       <div class="sidebar-sticky">
+                  <div class="blog-sidebar">
+                    <h4 class="heading">CẦU THỦ NỔI TIẾNG</h4>
+<div class="category-menu">
+    <ul>
+        <li><a href="#">LeBron James</a></li>
+        <li><a href="#">Stephen Curry</a></li>
+        <li><a href="#">Kevin Durant</a></li>
+        <li><a href="#">Giannis Antetokounmpo</a></li>
+        <li><a href="#">Luka Dončić</a></li>
+        <li><a href="#">Joel Embiid</a></li>
+        <li><a href="#">Nikola Jokić</a></li>
+        <li><a href="#">Kawhi Leonard</a></li>
+        <li><a href="#">Jayson Tatum</a></li>
+        <li><a href="#">Ja Morant</a></li>
+        <li><a href="#">Donovan Mitchell</a></li>
+        <li><a href="#">Trae Young</a></li>
+        <li><a href="#">Zion Williamson</a></li>
+    </ul>
+</div>
+
+                  </div>
+                  <div class="blog-sidebar">
+                     <h4 class="heading">Popular News</h4>
+                     <div class="category-menu">
+                        <ul>
+                           <li>
+                              <span><img src="images/profile-img2.png" alt="#"></span>
+                              <span>
+                                 <p>Two touch penalties, imaginary cards</p>
+                                 <p class="date">22 Feb, 2016</p>
+                              </span>
+                           </li>
+                        </ul>
+                     </div>
+                  </div>
+                              </div><!-- END sidebar-sticky -->
+
+               </div>
+            </div>
+         </div>
+      </section>
+<style>
+   /* CSS riêng cho ảnh bài viết */
+.feature-img img {
+    width: 100%;          /* Chiều rộng vừa container */
+    max-height: 500px;    /* Chiều cao tối đa */
+    height: auto;         /* Giữ tỉ lệ */
+    display: block;
+    margin: 0 auto;       /* Canh giữa */
+    object-fit: cover;    /* Cắt ảnh vừa khung nếu container quá nhỏ */
+    border-radius: 8px;   /* Tùy chọn: bo góc nhẹ */
+}
+/* ===========================================
+   STICKY SIDEBAR FIX
+   =========================================== */
+
+/* CHỖ QUAN TRỌNG NHẤT: Bootstrap thường gây overflow hidden */
+.container,
+.row,
+.col-md-3 {
+    overflow: visible !important;
+}
+
+/* Dùng flex giúp sidebar cao theo nội dung trái → sticky hoạt động toàn trang */
+.row {
+    display: flex;
+    align-items: flex-start;
+}
+
+/* Sidebar sticky */
+.sidebar-sticky {
+    position: sticky;
+    top: 20px;
+}
+
+/* Đảm bảo sidebar không bị giới hạn chiều cao */
+.col-md-3 {
+    align-self: flex-start;
+}
+
+/* Fix lỗi nhiều aside bị đè nhau */
+.sidebar-sticky > * + * {
+    margin-top: 20px;
+}
+</style>
+<a href="#" id="scrollToTop">
+</a>
+
+<script>
+// STICKY SIDEBAR
+<script>
+// Sticky sidebar bên phải
+document.addEventListener("DOMContentLoaded", function() {
+    const sidebar = document.querySelector('.sidebar-sticky');
+    const content = document.querySelector('.col-md-9');
+    if (!sidebar || !content) return;
+
+    const sidebarParent = sidebar.parentElement;
+    const sidebarOriginalWidth = sidebar.offsetWidth; // lưu lại width ban đầu
+    const offsetTop = 20; // khoảng cách so với top khi sticky
+
+    window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+
+        if (scrollY + offsetTop > sidebarParent.offsetTop &&
+            scrollY + sidebar.offsetHeight + offsetTop < content.offsetTop + content.offsetHeight) {
+            // Sticky bình thường
+            sidebar.style.position = 'fixed';
+            sidebar.style.top = offsetTop + 'px';
+            sidebar.style.width = sidebarOriginalWidth + 'px';
+        } else if (scrollY + sidebar.offsetHeight + offsetTop >= content.offsetTop + content.offsetHeight) {
+            // Khi vượt content
+            sidebar.style.position = 'absolute';
+            sidebar.style.top = (content.offsetHeight - sidebar.offsetHeight) + 'px';
+            sidebar.style.width = sidebarOriginalWidth + 'px';
+        } else {
+            // Về trạng thái mặc định
+            sidebar.style.position = 'static';
+            sidebar.style.top = 'auto';
+            sidebar.style.width = 'auto';
+        }
+    });
+});
+</script>
+
+</script>
+      <a href="#home" data-scroll class="dmtop global-radius"><i class="fa fa-angle-up"></i></a>
+      <!-- ALL JS FILES -->
+      <script src="js/all.js"></script>
+      <!-- ALL PLUGINS -->
+      <script src="js/custom.js"></script>
+   {% endblock %}

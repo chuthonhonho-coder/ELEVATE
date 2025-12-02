@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sửa Role - Basketball News</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .user-info h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .current-role {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-cancel {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .role-option {
+            padding: 8px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✏️ Sửa Role User</h1>
+            <p>Cập nhật quyền cho người dùng</p>
+        </div>
+
+        <div class="content">
+            <!-- User Info -->
+            <div class="user-info">
+                <h3>{{ user.username }}</h3>
+                <p>Email: {{ user.email }}</p>
+                <p>Role hiện tại:
+                    <span class="current-role" style="
+                        background: {% if user.role == 'poster' %}#ffeaa7
+                                  {% elif user.role == 'comment_mod' %}#a29bfe
+                                  {% else %}#00b894{% endif %};
+                        color: {% if user.role == 'poster' %}#e17055
+                               {% else %}white{% endif %};
+                    ">
+                        {{ user.get_role_display }}
+                    </span>
+                </p>
+            </div>
+
+            <!-- Edit Form -->
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="role">Chọn Role mới:</label>
+                    <select name="role" id="role" required>
+                        <option value="poster" {% if user.role == "poster" %}selected{% endif %}>
+                            🖊️ Người đăng bài
+                        </option>
+                        <option value="comment_mod" {% if user.role == "comment_mod" %}selected{% endif %}>
+                            🛡️ Quản lý bình luận
+                        </option>
+                        <option value="admin" {% if user.role == "admin" %}selected{% endif %}>
+                            👑 Quản trị viên
+                        </option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <a href="{% url 'user_management' %}" class="btn btn-cancel">↩️ Hủy</a>
+                    <button type="submit" class="btn btn-save">💾 Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

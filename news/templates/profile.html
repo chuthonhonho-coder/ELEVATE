@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trang cá nhân</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'news/css/dashboard.css' %}">
+    <style>
+        .card { background:#fff; border-radius:8px; padding:20px; margin-bottom:20px; box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+        .section { margin-bottom:30px; }
+        .article-box { padding:10px 0; margin-bottom:10px; } /* bỏ border */
+        .article-box a { font-weight:bold; text-decoration:none; color:#0d6efd; }
+        .article-box a:hover { text-decoration:underline; }
+        .title { font-size:20px; margin-bottom:10px; font-weight:600; }
+        .profile-info { display:flex; align-items:center; gap:20px; }
+        .profile-info img { width:100px; height:100px; border-radius:50%; object-fit:cover; border:2px solid #ccc; }
+        .btn-remove { margin-left:10px; padding:3px 8px; font-size:12px; border:none; background:#dc3545; color:white; border-radius:4px; cursor:pointer; }
+        .btn-remove:hover { background:#c82333; }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Trang cá nhân</h2>
+        <a href="{% url 'index' %}">Trang chủ</a>
+        <a href="{% url 'logout' %}" class="login"
+            onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+            style="display: flex; align-items: center; gap: 5px;">
+            <i class="fa fa-sign-out"></i>Đăng xuất
+        </a>
+        <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+            {% csrf_token %}
+        </form>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content" style="display:flex; flex-direction:column; gap:20px;">
+
+        <!-- 1️⃣ Profile Info Card -->
+       <div class="card">
+    <div class="profile-info">
+
+        {% if user_instance.avatar %}
+            <!-- Có ảnh upload -->
+            <img src="{{ user_instance.avatar.url }}" alt="Avatar đã tải lên">
+        {% else %}
+            <!-- Không có avatar -> dùng DiceBear -->
+            <img src="https://api.dicebear.com/6.x/bottts/svg?seed={{ user_instance.username }}" alt="Avatar mặc định">
+        {% endif %}
+
+        <div>
+
+        <h2 style="margin:0;">{{ user_instance.username }}</h2>
+        <p style="display:flex; align-items:center; gap:6px; margin:0;">
+            <span class="material-icons" style="font-size:18px; color:#555;">
+                email
+            </span>
+            {{ user_instance.email }}
+        </p>
+    </div>
+</div>
+
+        </div>
+
+<!-- 2️⃣ Bài đã lưu Card -->
+<div class="card">
+    <div class="title">
+        <span class="material-icons" style="vertical-align: middle; font-size: 22px; margin-right: 6px;">
+            bookmark
+        </span>
+        Bài đã lưu
+    </div>
+
+    {% if saved_articles %}
+        {% for saved in saved_articles|slice:":5" %}
+            <div class="article-box"
+                 style="position: relative; padding-right: 90px;">
+
+                <a href="/article/{{ saved.article.slug }}/">
+                    {{ saved.article.title|truncatewords:30 }}
+                </a>
+                <small>— lưu lúc {{ saved.saved_at }}</small>
+
+                <!-- Bỏ lưu -->
+                {% if session_user.id == saved.user.id %}
+<form method="post"
+      action="{% url 'toggle_save_article' saved.article.id %}"
+      style="display:inline;">
+    {% csrf_token %}
+    <button type="submit"
+        class="btn-remove"
+        style="
+            position:absolute;
+            top: 5px;
+            right: 5px;
+            background:#ff4d4d;
+            color:white;
+            border:none;
+            padding:5px 10px;
+            font-size:12px;
+            border-radius:5px;
+            cursor:pointer;
+        ">
+        <span class="material-icons" style="font-size:18px; color:#555;">
+            bookmark_remove
+        </span>
+        Bỏ lưu
+    </button>
+</form>
+{% endif %}
+
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Chưa lưu bài viết nào.</p>
+    {% endif %}
+</div>
+
+<!-- 3️⃣ Lịch sử xem Card -->
+<div class="card">
+<div class="title">
+    <span class="material-icons" style="vertical-align: middle; font-size: 22px; margin-right: 6px;">
+        visibility
+    </span>
+    Lịch sử xem
+</div>
+    {% if viewed_articles %}
+        {% for item in viewed_articles|slice:":5" %}
+            <div class="article-box">
+                <a href="/article/{{ item.article.slug }}/">{{ item.article.title|truncatewords:30 }}</a>
+                <small>— xem lúc {{ item.viewed_at }}</small>
+                <!-- Không xóa lịch sử -->
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Bạn chưa xem bài viết nào.</p>
+    {% endif %}
+</div>
+<!-- 2️⃣ Đổi mật khẩu -->
+{% if session_user and session_user.id == user_instance.id %}
+<div class="card">
+    <div class="title">
+       <span class="material-icons" style="vertical-align: middle; font-size: 22px; margin-right: 6px;">
+            lock
+        </span> Đổi mật khẩu
+    </div>
+    {% if messages %}
+        <ul style="color:red;list-style:none;padding:0;margin-bottom:10px;">
+            {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="POST" action="{% url 'change_password' %}">
+        {% csrf_token %}
+        <input type="password" name="old_password" placeholder="Mật khẩu cũ"
+               value="{{ old_password|default:'' }}" required
+               style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;">
+        <input type="password" name="new_password" placeholder="Mật khẩu mới"
+               value="{{ new_password|default:'' }}" required
+               style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;">
+        <input type="password" name="confirm_password" placeholder="Xác nhận mật khẩu"
+               value="{{ confirm_password|default:'' }}" required
+               style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:14px;">
+        <button type="submit" style="width:100%;padding:12px;background:#d8302f;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;">
+            Đổi mật khẩu
+        </button>
+    </form>
+</div>
+{% endif %}
+
+
+</div>
+
+</body>
+</html>

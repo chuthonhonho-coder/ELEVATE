@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tạo bài viết</title>
+    <style>
+        .error { color: red; }
+        .success { color: green; }
+        textarea { width: 100%; height: 80px; margin-bottom: 10px; }
+    </style>
+    <script>
+        function addParagraph() {
+            const container = document.getElementById("content-container");
+            const textarea = document.createElement("textarea");
+            textarea.name = "content[]";
+            container.appendChild(textarea);
+        }
+        function addExtraImage() {
+            const container = document.getElementById("extra-images-container");
+            const input = document.createElement("input");
+            input.type = "file";
+            input.name = "extra_images";
+            container.appendChild(input);
+        }
+    </script>
+</head>
+<body>
+    <h1>Tạo bài viết mới</h1>
+
+    {% if errors %}
+        <div class="error">
+            <ul>
+                {% for e in errors %}
+                    <li>{{ e }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success">Bài viết đã được tạo thành công!</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        <label>Tiêu đề: *</label><br>
+        <input type="text" name="title" required><br><br>
+
+        <label>Danh mục: *</label><br>
+        <select name="category" required>
+            <option value="">-- Chọn danh mục --</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Nội dung: </label><br>
+        <div id="content-container">
+            <textarea name="content[]"></textarea>
+        </div>
+        <button type="button" onclick="addParagraph()">Thêm đoạn</button><br><br>
+
+        <label>Ảnh bìa: *</label><br>
+        <input type="file" name="thumbnail" accept="image/*" required><br><br>
+
+        <label>Ảnh thêm: </label><br>
+        <div id="extra-images-container"></div>
+        <button type="button" onclick="addExtraImage()">Thêm ảnh</button><br><br>
+
+        <button type="submit">Tạo bài viết</button>
+    </form>
+</body>
+</html>

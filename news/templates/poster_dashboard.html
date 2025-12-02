@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang Đăng Bài</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'news/css/dashboard.css' %}">
+</head>
+
+<body>
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>
+            {% if session_user.role == "admin" %}
+                Trang admin
+            {% elif session_user.role == "poster" %}
+                Trang đăng bài
+            {% endif %}
+        </h2>
+
+        {% if session_user.role == "admin" %}
+            <a href="{% url 'admin_dashboard' %}">Quản lý User</a>
+            <a href="{{request.path}}">Quản lý Article</a>
+            <a href="{% url 'comment_dashboard' %}">Báo cáo Comment</a>
+        {% elif session_user.role == "poster" %}
+            <a href="{{request.path}}">Quản lý Article</a>
+        {% endif %}
+                <a href="{% url 'index' %}">Trang chủ</a>
+        <a href="{% url 'logout' %}">Đăng xuất</a>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <h1>Quản lý Article</h1>
+        <a href="/add_article/" class="btn btn-add">+ Thêm bài viết</a>
+<!-- Form lọc -->
+<div style="margin-bottom:20px; display:flex; gap:10px;">
+    <select id="filter-category">
+    <option value="">-- Chọn category --</option>
+    <option value="tin-tuc-su-kien">Tin tức - Sự kiện</option>
+    <option value="kien-thuc-ve-bong-ro">Kiến thức về bóng rổ</option>
+</select>
+
+
+    <select id="sort-date">
+        <option value="">-- Sắp xếp theo ngày --</option>
+        <option value="newest">Mới nhất</option>
+        <option value="oldest">Cũ nhất</option>
+    </select>
+</div>
+        <section class="dashboard-section" id="article-section">
+            <table id="article-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tiêu đề</th>
+                    <th>Category</th>
+                    <th>Author</th>
+                    <th>Ngày tạo</th>
+                    <th>Hành động</th>
+                    <th>Phê duyệt</th>
+                    <th>Chi tiết</th>
+                    <th>Trạng thái</th>
+
+                </thead>
+                <tbody>
+                {% for article in articles %}
+                <tr data-category="{{ article.category.slug }}" data-date="{{ article.created_at|date:"Y-m-d H:i:s" }}">
+
+<td>
+    {% if session_user.role == "admin" %}
+        <a href="{% url 'edit_article' article.id %}" style="text-decoration:none">
+            {{ article.id }}
+        </a>
+    {% else %}
+        {{ article.id }}
+    {% endif %}
+</td>
+
+                    <td>
+    {% if session_user.role == "admin" %}
+        <a href="{% url 'note_view' article.id %}"
+   title="{{ article.title }}"
+   style="text-decoration: none;">
+    {{ article.title|truncatechars:30 }}
+</a>
+
+    {% else %}
+        <span title="{{ article.title }}">{{ article.title|truncatechars:30 }}</span>
+    {% endif %}
+</td>
+
+                    <td>{{ article.category.name }}</td>
+                    <td>{{ article.user.username }}</td>
+                    <td>{{ article.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if session_user.role == "admin" %}
+                            <a href="#" class="btn btn-delete" onclick="approveArticle({{ article.id }})">Duyệt</a>
+                        {% else %}
+                            <a href="{% url 'edit_article' article.id %}" class="btn btn-delete">Chỉnh</a>
+                        {% endif %}
+
+                        <form action="{% url 'delete_article' article.id %}" method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-edit"
+                                    onclick="return confirm('Bạn có chắc muốn xóa bài này?');">Xóa</button>
+                        </form>
+                    </td>
+                    <td id="approve-{{ article.id }}">
+                        {% if article.approved %}
+                            Có
+                        {% else %}
+                            Chưa
+                        {% endif %}
+                    </td>
+                    <!--CHI TIẾT-->
+                    <td>
+                    <a href="{% url 'view_article' article.id %}"
+                           style="text-decoration: none;">
+                        Xem
+                    </a>
+                    </td>
+                    <td>
+    <select class="status-dropdown"
+            data-id="{{ article.id }}"
+            name="status"
+            required>
+        <option value="draft"   {% if article.status == "draft" %}selected{% endif %}>Nháp</option>
+        <option value="check"   {% if article.status == "check" %}selected{% endif %}>Check lại</option>
+        <option value="checked" {% if article.status == "checked" %}selected{% endif %}>Đã check</option>
+    </select>
+</td>
+            </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <div class="pagination-wrapper">
+    <ul id="pagination">
+        <li><a id="prev-page" class="disabled" href="#">&lt;</a></li>
+
+        <!-- JS sẽ chèn page-number vào đây -->
+
+        <li><a id="next-page" class="disabled" href="#">&gt;</a></li>
+    </ul>
+</div>
+
+<!--JS-->
+{% block scripts %}
+<script src="{% static 'news/js/pagination.js' %}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // === FILTER & SORT ARTICLES ===
+    const categorySelect = document.getElementById('filter-category');
+    const sortSelect = document.getElementById('sort-date');
+    const tableBody = document.getElementById('article-table').getElementsByTagName('tbody')[0];
+
+    function filterAndSort() {
+        const category = categorySelect.value;
+        const sort = sortSelect.value;
+        let rows = Array.from(tableBody.rows);
+
+        // Filter theo category
+        rows.forEach(row => {
+            row.style.display = (category && row.dataset.category !== category) ? 'none' : '';
+        });
+
+        // Sort theo ngày
+        rows = rows.filter(row => row.style.display !== 'none');
+        rows.sort((a,b) => {
+            const dateA = new Date(a.dataset.date);
+            const dateB = new Date(b.dataset.date);
+            if(sort === 'newest') return dateB - dateA;
+            if(sort === 'oldest') return dateA - dateB;
+            return 0;
+        });
+
+        rows.forEach(row => tableBody.appendChild(row));
+    }
+
+    categorySelect.addEventListener('change', filterAndSort);
+    sortSelect.addEventListener('change', filterAndSort);
+
+    // === STATUS DROPDOWN UPDATE ===
+    document.querySelectorAll('.status-dropdown').forEach(select => {
+        select.addEventListener('change', function() {
+            const articleId = this.dataset.id;
+            const status = this.value;
+
+            fetch(`/article/update-status/${articleId}/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: `status=${status}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) console.log("Đã lưu trạng thái:", data.status);
+            });
+        });
+    });
+
+    // === APPROVE ARTICLE ===
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    function approveArticle(articleId) {
+        fetch(`/approve_article/${articleId}/`, {
+            method: 'POST',
+            headers: {'X-CSRFToken': csrftoken}
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById(`approve-${articleId}`).innerText = 'Có';
+            }
+        });
+    }
+
+    // Nếu cần gọi từ onclick trong template
+    window.approveArticle = approveArticle;
+});
+</script>
+
+{% endblock %}
+
+
+</body>
+</html>

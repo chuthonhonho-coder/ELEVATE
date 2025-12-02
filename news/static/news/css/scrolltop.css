@@ -1,0 +1,28 @@
+/* ================= NÚT SCROLL TO TOP ================= */
+.dmtop {
+  position: fixed;
+  bottom: 27px !important;      /* cách đáy */
+  left: 25px;        /* cách trái */
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50%;
+  background-image: url('https://i.pinimg.com/originals/4c/4c/93/4c4c93363b37fe1a532ee9ae602e7069.gif');
+  background-size: cover;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  display: flex;     /* căn giữa nội dung nếu có */
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  transition: transform 0.3s;
+  z-index: 9998;     /* dưới chatbot */
+}
+
+.dmtop:hover {
+  transform: scale(1.1);
+}
+
+/* Ẩn mặc định */
+.dmtop.hidden {
+  display: none;
+}

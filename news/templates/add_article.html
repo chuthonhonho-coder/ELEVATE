@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thêm Bài Viết</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'news/css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'news/css/add_article.css' %}">
+</head>
+<body>
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>
+            {% if session_user.role == "admin" %}
+                Trang admin
+            {% elif session_user.role == "poster" %}
+                Trang đăng bài
+            {% endif %}
+        </h2>
+
+        {% if session_user.role == "admin" %}
+            <a href="{% url 'admin_dashboard' %}">Quản lý User</a>
+            <a href="{% url 'poster_dashboard' %}">Quản lý Article</a>
+            <a href="{% url 'comment_dashboard' %}">Báo cáo Comment</a>
+        {% elif session_user.role == "poster" %}
+            <a href="{% url 'poster_dashboard' %}">Quản lý Article</a>
+        {% endif %}
+        <a href="{% url 'index' %}">Trang chủ</a>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="card">
+            <header class="form-header">
+                <h1>Thêm Bài Viết Mới</h1>
+            </header>
+
+            <!-- FORM ADD -->
+            <form method="post" enctype="multipart/form-data"
+                  onsubmit="return handleSubmit(event)"
+                  action="{% url 'add_article' %}">
+
+                {% csrf_token %}
+
+                <div class="grid">
+
+                    <!-- LEFT COLUMN -->
+                    <div class="left-column">
+
+                        <!-- TITLE -->
+                        <div class="form-section">
+                            <label for="title">Tiêu đề *</label>
+                            <input type="text" id="title" name="title"
+                                   placeholder="Nhập tiêu đề bài viết" required>
+                        </div>
+
+                        <!-- CATEGORY -->
+                        <div class="form-section">
+                            <label for="category">Chọn danh mục *</label>
+                            <select id="category" name="category" required>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- CONTENT -->
+                        <div class="form-section">
+                            <label for="content">Nội dung *</label>
+                            <textarea id="content" name="content" placeholder="Nhập nội dung bài viết" required></textarea>
+                        </div>
+
+                        <div class="form-section" style="text-align:center; margin-top:20px;">
+                            <button type="submit" class="btn-submit">Đăng bài viết</button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <aside class="right-column">
+
+                        <!-- MAIN IMAGE -->
+                        <div class="form-section file-input-wrapper">
+                            <label>Ảnh tiêu đề *</label>
+                            <label for="image" class="file-label">📁 Chọn tệp</label>
+                            <input type="file" id="image" name="image" accept="image/*"
+                                   required onchange="previewImage(event, 'thumb-main'); updateFileName(this, 'chosen1');">
+                            <span class="file-chosen" id="chosen1">Chưa có tệp nào</span>
+                        </div>
+
+                        <!-- PREVIEW -->
+                        <div class="image-preview" id="previewArea">
+                            <div class="thumbs">
+                                <div class="thumb" id="thumb-main">Chưa có ảnh</div>
+                            </div>
+
+                            <div>
+                                <div>Trạng thái: <span id="status">Chưa lưu</span></div>
+                                <div>Kích thước tối đa: 5MB / ảnh</div>
+                                <div>Định dạng: jpg, png, webp</div>
+                            </div>
+                        </div>
+
+                    </aside>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function previewImage(event, slot) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Ảnh vượt quá 5MB!');
+            event.target.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const thumb = document.getElementById(slot);
+            thumb.innerHTML = `<img src="${e.target.result}" alt="preview">`;
+            document.getElementById('status').textContent = 'Sẵn sàng đăng';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function handleSubmit(event) {
+        if (!document.getElementById('title').value.trim()) {
+            alert('Tiêu đề không được để trống!');
+            return false;
+        }
+        if (!document.getElementById('image1').files.length) {
+            alert('Vui lòng chọn ảnh tiêu đề!');
+            return false;
+        }
+        return true;
+    }
+
+    function updateFileName(input, targetId) {
+        const label = document.getElementById(targetId);
+        label.innerText = input.files.length ? input.files[0].name : "Chưa có tệp nào";
+    }
+</script>
+
+</body>
+</html>

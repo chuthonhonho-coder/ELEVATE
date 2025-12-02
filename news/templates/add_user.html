@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thêm Người Dùng</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'news/css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'news/css/add_article.css' %}">
+</head>
+<body>
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Trang admin</h2>
+
+        <a href="{% url 'admin_dashboard' %}">Quản lý User</a>
+        <a href="{% url 'poster_dashboard' %}">Quản lý Article</a>
+        <a href="{% url 'comment_dashboard' %}">Báo cáo Comment</a>
+        <a href="{% url 'index' %}">Trang chủ</a>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="card">
+            <header class="form-header">
+                <h1>Thêm Người Dùng Mới</h1>
+            </header>
+
+            <!-- FORM ADD USER -->
+            <form method="post" enctype="multipart/form-data"
+                  action="{% url 'add_user' %}"
+                  onsubmit="return handleSubmit(event)">
+
+                {% csrf_token %}
+                <div class="grid">
+
+                    <!-- LEFT COLUMN -->
+                    <div class="left-column">
+
+                        <div class="form-section">
+                            <label for="username">Tên đăng nhập *</label>
+                            <input type="text" id="username" name="username"
+                                   placeholder="Nhập tên đăng nhập" required>
+                        </div>
+
+                        <div class="form-section">
+                            <label for="email">Email *</label>
+                            <input type="text" id="email" name="email"
+                                   placeholder="Nhập email" required>
+                        </div>
+
+                        <div class="form-section">
+                            <label for="password">Mật khẩu *</label>
+                            <input type="text" id="password" name="password"
+                                   placeholder="Nhập mật khẩu" required>
+                        </div>
+
+                        <div class="form-section">
+                            <label for="role">Vai trò *</label>
+                            <select id="role" name="role" required>
+                                <option value="poster">Poster</option>
+                                <option value="comment_mod">Comment Mod</option>
+                                <option value="admin">Admin</option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-section">
+                            <label for="status">Trạng thái *</label>
+                            <select id="status" name="status" required>
+                                <option value="active">Hoạt động</option>
+                                <option value="inactive">Tạm khóa</option>
+                            </select>
+                        </div>
+
+                        <div class="form-section" style="text-align:center; margin-top:20px;">
+                            <button type="submit" class="btn-submit">Thêm Người Dùng</button>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <aside class="right-column">
+
+                        <!-- AVATAR UPLOAD -->
+                        <div class="form-section file-input-wrapper">
+                            <label>Ảnh đại diện</label>
+                            <label for="avatar" class="file-label">📁 Chọn tệp</label>
+                            <input type="file" id="avatar" name="avatar" accept="image/*"
+                                   onchange="previewImage(event, 'thumb-avatar'); updateFileName(this, 'chosenAvatar');">
+                            <span class="file-chosen" id="chosenAvatar">Chưa có tệp nào</span>
+                        </div>
+
+                        <!-- PREVIEW -->
+                        <div class="image-preview" id="previewArea">
+                            <div class="thumbs">
+                                <div class="thumb" id="thumb-avatar">Chưa có ảnh</div>
+                            </div>
+
+                            <div>
+                                <div>Trạng thái: <span id="status-preview">Chưa chọn</span></div>
+                                <div>Kích thước tối đa: 2MB</div>
+                                <div>Định dạng: jpg, png, webp</div>
+                            </div>
+                        </div>
+
+                    </aside>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function previewImage(event, slot) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Ảnh vượt quá 2MB!');
+            event.target.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const thumb = document.getElementById(slot);
+            thumb.innerHTML = `<img src="${e.target.result}" alt="preview">`;
+            document.getElementById('status-preview').textContent = 'Sẵn sàng';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function handleSubmit(event) {
+        if (!document.getElementById('username').value.trim()) {
+            alert('Tên đăng nhập không được để trống!');
+            return false;
+        }
+        if (!document.getElementById('email').value.trim()) {
+            alert('Email không được để trống!');
+            return false;
+        }
+        if (!document.getElementById('password').value.trim()) {
+            alert('Mật khẩu không được để trống!');
+            return false;
+        }
+        return true;
+    }
+
+    function updateFileName(input, targetId) {
+        const label = document.getElementById(targetId);
+        label.innerText = input.files.length ? input.files[0].name : "Chưa có tệp nào";
+    }
+</script>
+
+</body>
+</html>

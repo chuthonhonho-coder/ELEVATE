@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'news/css/dashboard.css' %}">
+</head>
+<body>
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>
+            {% if session_user.role == "admin" %}
+                Trang admin
+            {% elif session_user.role == "comment_mod" %}
+                Trang duyệt bình luận
+            {% endif %}
+        </h2>
+
+        {% if session_user.role == "admin" %}
+            <a href="{% url 'admin_dashboard' %}">Quản lý User</a>
+            <a href="{% url 'poster_dashboard' %}">Quản lý Article</a>
+            <a href="{{request.path}}">Báo cáo Comment</a>
+        {% elif session_user.role == "comment_mod" %}
+            <a href="{{request.path}}">Báo cáo Comment</a>
+        {% endif %}
+        <a href="{% url 'index' %}">Trang chủ</a>
+        <a href="{% url 'logout' %}">Đăng xuất</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h2>Báo cáo Comment</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nội dung</th>
+                    <th>Người dùng</th>
+                    <th>Lý do</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.id }}</td>
+                    <td>
+                        <button class="btn-view" data-content="{{ report.comment.content|escapejs }}">
+                            {{ report.comment.content|truncatechars:30 }}
+                        </button>
+                    </td>
+                    <td>{{ report.user.username }}</td>
+                    <td>{{ report.reason|truncatechars:30 }}</td>
+                    <td id="status-{{ report.id }}">
+                        {% if report.is_resolved %}
+                            Đã duyệt
+                        {% else %}
+                            <button class="btn btn-edit" data-id="{{ report.id }}" data-action="keep">Giữ</button>
+                            <button class="btn btn-delete" data-id="{{ report.id }}" data-action="delete">Xóa</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper">
+            <ul>
+                {% if reports.number > 1 %}
+                    <li><a href="?page=1">&lt;</a></li>
+                {% else %}
+                    <li><span class="disabled">&lt;</span></li>
+                {% endif %}
+
+                {% for i in reports.paginator.page_range %}
+                    {% if i == reports.number %}
+                        <li><span class="active">{{ i }}</span></li>
+                    {% else %}
+                        <li><a href="?page={{ i }}">{{ i }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if reports.number < reports.paginator.num_pages %}
+                    <li><a href="?page={{ reports.paginator.num_pages }}">&gt;</a></li>
+                {% else %}
+                    <li><span class="disabled">&gt;</span></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="reportModal" class="custom-modal">
+    <div class="custom-modal-content">
+        <span id="closeReportModal" class="custom-close">&times;</span>
+        <div id="reportModalText"></div>
+    </div>
+</div>
+
+<!-- Styles -->
+<style>
+.custom-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.custom-modal-content {
+    background: #fff;
+    margin: 8% auto;
+    padding: 20px;
+    width: 60%;
+    max-height: 70vh;
+    overflow-y: auto;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.custom-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+
+<!-- Scripts -->
+<script>
+// Duyệt/Giữ/Xóa report
+document.querySelectorAll('.btn-edit, .btn-delete').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const reportId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        fetch(`/dashboard/comments/${reportId}/${action}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'ok') {
+                if(action === 'delete') {
+                    // Xóa luôn comment khỏi DOM
+                    const commentRow = document.getElementById(`comment-${reportId}`);
+                    if(commentRow) commentRow.remove();
+                } else {
+                    // Chỉ cập nhật trạng thái
+                    const cell = document.getElementById(`status-${reportId}`);
+                    if(cell) cell.innerHTML = 'Đã duyệt';
+                }
+            } else {
+                alert('Có lỗi xảy ra: ' + data.error);
+            }
+        });
+    });
+});
+
+// Modal hiển thị nội dung
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('reportModal');
+    const modalText = document.getElementById('reportModalText');
+    const closeBtn = document.getElementById('closeReportModal');
+
+    document.querySelectorAll('.btn-view').forEach(btn => {
+        btn.addEventListener('click', () => {
+            modalText.innerText = btn.dataset.content;
+            modal.style.display = 'block';
+        });
+    });
+
+    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+
+    window.addEventListener('click', e => {
+        if (e.target === modal) { modal.style.display = 'none'; }
+    });
+});
+</script>
+</body>
+</html>

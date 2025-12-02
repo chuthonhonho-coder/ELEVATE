@@ -1,0 +1,21 @@
+<!-- news/templates/chatbot.html -->
+<div id="chatbot-container">
+  <div id="chatbot-button" title="Chat">
+    <img src="https://media2.giphy.com/media/v1.Y2lkPTZjMDliOTUyY3dpMzA3Mjg2aXAyYWN0eDBnYWQ4M2ZvM2lvYmZqMnRnNjJpNmxkciZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/qUEkcv8EGkRUV4Ufl0/giphy.gif"
+         alt="robot" width="56" height="56" style="border-radius:50%">
+  </div>
+
+  <div id="chatbot-window" class="hidden" aria-hidden="true">
+    <div id="chatbot-header">
+      <span>Trợ lý ảo</span>
+      <button id="chatbot-close" aria-label="Đóng">×</button>
+    </div>
+
+    <div id="chatbot-messages"></div>
+
+    <div id="chatbot-input-area">
+      <input id="chatbot-input" placeholder="Nhập tin nhắn..." autocomplete="off">
+      <button id="chatbot-send">Gửi</button>
+    </div>
+  </div>
+</div>

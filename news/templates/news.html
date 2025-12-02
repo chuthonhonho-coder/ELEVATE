@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tin tức - Sự kiện {% endblock %}
+{% block header %}
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<nav style="
+    background:#d8302f;
+    padding:10px 0;
+    border-bottom:3px solid #d8302f;
+">
+    <div class="container">
+
+        <!-- wrapper: menu trái + icon phải -->
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        ">
+
+            <!-- MENU BÊN TRÁI -->
+            <ul style="
+                display:flex;
+                gap:35px;
+                list-style:none;
+                margin:0;
+                padding:0;
+                font-size:16px;
+                font-weight:600;
+            ">
+                <li><a href="{% url 'index' %}" style="color:white; text-decoration:none;">Trang chủ</a></li>
+                <li><a href="{% url 'about' %}" style="color:white; text-decoration:none;">Về chúng tôi</a></li>
+                <li><a href="{% url 'knowledge' %}" style="color:white; text-decoration:none;">Kiến thức bóng rổ</a></li>
+                <li><a href="{% url 'news' %}" style="color:white; text-decoration:none;">Tin tức - Sự kiện</a></li>
+
+                {% if session_user %}
+                    {% if session_user.role == "admin" %}
+                        <li><a href="{% url 'admin_dashboard' %}" style="color:white; text-decoration:none;">Quản trị</a></li>
+                    {% elif session_user.role == "poster" %}
+                        <li><a href="{% url 'poster_dashboard' %}" style="color:white; text-decoration:none;">Viết bài</a></li>
+                    {% elif session_user.role == "comment_mod" %}
+                        <li><a href="{% url 'comment_dashboard' %}" style="color:white; text-decoration:none;">Kiểm duyệt</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <!-- ICON BÊN PHẢI -->
+            <div style="display:flex; align-items:center; gap:20px;">
+
+                {% if session_user %}
+                    <!-- Avatar / profile -->
+                    <a href="{% url 'profile' session_user.id %}" style="color:white;">
+                        <span class="material-icons" style="font-size:28px;">account_circle</span>
+                    </a>
+
+                    <!-- Logout -->
+                    <a href="{% url 'logout' %}"
+                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                        style="color:white; cursor:pointer;"
+                    >
+                        <span class="material-icons" style="font-size:28px;">logout</span>
+                    </a>
+
+                    <form id="logout-form" method="post" action="{% url 'logout' %}" style="display:none;">
+                        {% csrf_token %}
+                    </form>
+
+                {% else %}
+                    <!-- Login -->
+                    <a href="{% url 'login' %}" style="color:white;">
+                        <span class="material-icons" style="font-size:28px;">login</span>
+                    </a>
+
+                    <!-- Register -->
+                    <a href="{% url 'register' %}" style="color:white;">
+                        <span class="material-icons" style="font-size:28px;">person_add</span>
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</nav>
+{% endblock %}
+{% block content %}
+
+
+<section id="contant" class="contant main-heading team">
+    <div class="container">
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-md-9">
+                {% for article in articles %}
+                <div class="feature-post small-blog"
+                style="display: flex; height: 300px; margin-bottom: 30px; padding: 20px; border: 1px solid #eaeaea; border-radius: 8px; background-color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: all 0.3s ease;">
+                    <!-- Ảnh -->
+                    <div class="col-md-5" style="display: flex; flex-direction: column;">
+                        <div class="feature-img" style="flex: 1; overflow: hidden; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                            {% if article.image %}
+                                <img src="{{ article.image.url }}" class="img-responsive" alt="{{ article.title }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;" />
+                            {% else %}
+                                <img src="{% static 'news/images/profile-img.png' %}" class="img-responsive" alt="{{ article.title }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;" />
+                            {% endif %}
+                        </div>
+                    </div>
+                    <!-- Nội dung -->
+                    <div class="col-md-7" style="display: flex; flex-direction: column;">
+                        <div class="feature-cont" style="padding: 0 15px; display: flex; flex-direction: column; justify-content: space-between; flex: 1;">
+                            <div class="post-info" style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <img src="https://api.dicebear.com/6.x/bottts/svg?seed={{ user_instance.username }}" alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; object-fit: cover;" />
+                                <span>
+                                <h4 style="margin: 0; font-size: 14px; font-weight: 600; color: #333;">
+                                     Tác giả: {{ article.user.username }}
+                                </h4>
+                                    <h5 style="margin: 0; font-size: 12px; color: #888; font-weight: 400;">on {{ article.created_at|date:"d/m/Y" }}</h5>
+                                </span>
+                            </div>
+                            <div class="post-heading" style="flex: 1; display: flex; flex-direction: column;">
+                                <div style="flex: 1;">
+                                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: #222; line-height: 1.3;">{{ article.title }}</h3>
+                                    <p style="font-size: 14px; color: #666; line-height: 1.5; margin-bottom: 15px;">{{ article.content|truncatewords:30 }}</p>
+                                </div>
+                                <div class="full" style="margin-top: auto; padding-top: 10px;">
+                                    <div>
+                                <div class="full" style="margin-top: auto; padding-top: 10px;">
+                            <div style="position: absolute; bottom: -25px; left: 0px;">
+                                <a class="btn primary-button" href="{% url 'article_detail' article.slug %}" style="padding: 8px 10px; display: inline-block;">
+                                    Đọc ngay
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                       </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p>Chưa có bài viết nào</p>
+                {% endfor %}
+
+                <!--PAGINATION-->
+                <div class="pagination-wrapper" style="display: flex; justify-content: center; align-items: center; margin: 30px 0; width: 100%;">
+                    <ul style="display: flex; list-style: none; padding: 0; margin: 0; justify-content: center; align-items: center;">
+                        {% if articles.number > 1 %}
+                            <li style="margin: 0 4px;">
+                                <a href="?page=1"
+                                   style="display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; text-decoration: none; color: #333; border: 1px solid #ddd; font-weight: bold; background-color: #fff;"
+                                   onmouseover="this.style.backgroundColor='#fce4e4'; this.style.borderColor='#f44336';"
+                                   onmouseout="this.style.backgroundColor='#fff'; this.style.borderColor='#ddd';">
+                                    &lt;
+                                </a>
+                            </li>
+                        {% else %}
+                            <li style="margin: 0 4px;">
+                                <span style="display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; color: #ccc; border: 1px solid #eee; cursor: not-allowed; background-color: #fff; font-weight: bold;">
+                                    &lt;
+                                </span>
+                            </li>
+                        {% endif %}
+
+                        {% for i in articles.paginator.page_range %}
+                            {% if i == articles.number %}
+                                <li style="margin: 0 4px;">
+                                    <a href="?page={{ i }}"
+                                       style="display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; text-decoration: none; color: white; background-color: #f44336; border: 1px solid #f44336; font-weight: bold;">
+                                        {{ i }}
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li style="margin: 0 4px;">
+                                    <a href="?page={{ i }}"
+                                       style="display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; text-decoration: none; color: #333; border: 1px solid #ddd; background-color: #fff; font-weight: 500;"
+                                       onmouseover="this.style.backgroundColor='#fce4e4'; this.style.borderColor='#f44336';"
+                                       onmouseout="this.style.backgroundColor='#fff'; this.style.borderColor='#ddd';">
+                                        {{ i }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if articles.number < articles.paginator.num_pages %}
+                            <li style="margin: 0 4px;">
+                                <a href="?page={{ articles.paginator.num_pages }}"
+                                   style="display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; text-decoration: none; color: #333; border: 1px solid #ddd; font-weight: bold; background-color: #fff;"
+                                   onmouseover="this.style.backgroundColor='#fce4e4'; this.style.borderColor='#f44336';"
+                                   onmouseout="this.style.backgroundColor='#fff'; this.style.borderColor='#ddd';">
+                                    &gt;
+                                </a>
+                            </li>
+                        {% else %}
+                             <li style="margin: 0 4px;">
+                                <span style="display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; color: #ccc; border: 1px solid #eee; cursor: not-allowed; background-color: #fff; font-weight: bold;">
+                                    &gt;
+                                </span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <!-- END Main Content -->
+
+                          <div class="col-md-3">
+                       <div class="sidebar-sticky">
+                  <div class="blog-sidebar">
+<div class="search-bar-blog">
+    <form method="GET" action="{% url 'search_results' %}">
+        <input type="text"
+               name="q"
+               placeholder="search"
+               value="{{ request.GET.q }}"
+               minlength="2"
+               required>
+
+        <button type="submit">
+            <img src="https://www.pngkey.com/png/full/166-1668336_open-search-bar-white-search-bar-icon.png"
+                 alt="search"
+                 style="width:16px; height:16px;">
+        </button>
+    </form>
+</div>
+
+
+
+                     <h4 class="heading">CẦU THỦ NỔI TIẾNG</h4>
+<div class="category-menu">
+    <ul>
+        <li><a href="#">LeBron James</a></li>
+        <li><a href="#">Stephen Curry</a></li>
+        <li><a href="#">Kevin Durant</a></li>
+        <li><a href="#">Giannis Antetokounmpo</a></li>
+        <li><a href="#">Luka Dončić</a></li>
+        <li><a href="#">Joel Embiid</a></li>
+        <li><a href="#">Nikola Jokić</a></li>
+        <li><a href="#">Kawhi Leonard</a></li>
+        <li><a href="#">Jayson Tatum</a></li>
+        <li><a href="#">Ja Morant</a></li>
+        <li><a href="#">Donovan Mitchell</a></li>
+        <li><a href="#">Trae Young</a></li>
+        <li><a href="#">Zion Williamson</a></li>
+    </ul>
+</div>
+
+                  </div>
+
+                              </div><!-- END sidebar-sticky -->
+
+               </div>
+            </div>
+         </div>
+</section>
+
+<style>
+    .primary-button {
+  display: inline-block; /* Hoặc block tùy thuộc vào bạn muốn nút chiếm bao nhiêu không gian */
+  padding: 8px 8px;
+  background-color: #f44336;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+
+  /* Đảm bảo các thuộc tính này không gây ra vấn đề */
+  float: none; /* Rất quan trọng để không làm hỏng flexbox */
+  margin-top: 0; /* margin-top của .full đã xử lý việc đẩy xuống */
+  margin-bottom: 0;
+  vertical-align: baseline; /* Có thể thử "bottom" nếu bạn muốn căn chỉnh chặt hơn */
+}
+
+.primary-button:hover {
+  background-color: #d32f2f;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+/* Optional: Add a hover effect for better user experience */
+.primary-button:hover {
+  background-color: #d32f2f; /* A slightly darker red on hover */
+  transform: translateY(-1px); /* A subtle lift effect */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* A subtle shadow */
+}
+/* Đảm bảo row hiển thị đúng */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+/* Đảm bảo các cột căn chỉnh đúng */
+.col-md-9, .col-md-3 {
+    float: none;
+}
+
+/* ===========================================
+   STICKY SIDEBAR FIX
+   =========================================== */
+
+/* CHỖ QUAN TRỌNG NHẤT: Bootstrap thường gây overflow hidden */
+.container,
+.row,
+.col-md-3 {
+    overflow: visible !important;
+}
+
+/* Dùng flex giúp sidebar cao theo nội dung trái → sticky hoạt động toàn trang */
+.row {
+    display: flex;
+    align-items: flex-start;
+}
+
+/* Sidebar sticky */
+.sidebar-sticky {
+    position: sticky;
+    top: 20px;
+}
+
+/* Đảm bảo sidebar không bị giới hạn chiều cao */
+.col-md-3 {
+    align-self: flex-start;
+}
+
+/* Fix lỗi nhiều aside bị đè nhau */
+.sidebar-sticky > * + * {
+    margin-top: 20px;
+}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const sidebar = document.querySelector('.sidebar-sticky');
+    const content = document.querySelector('.col-md-9');
+    const sidebarParent = sidebar.parentElement;
+
+    const sidebarOriginalWidth = sidebar.offsetWidth; // lưu lại width ban đầu
+
+    window.addEventListener('scroll', () => {
+        const offsetTop = 20;
+        const sidebarHeight = sidebar.offsetHeight;
+
+        if (window.scrollY + offsetTop > sidebarParent.offsetTop &&
+            window.scrollY + sidebarHeight + offsetTop < content.offsetTop + content.offsetHeight) {
+            sidebar.style.position = 'fixed';
+            sidebar.style.top = offsetTop + 'px';
+            sidebar.style.width = sidebarOriginalWidth + 'px';
+        } else if (window.scrollY + sidebarHeight + offsetTop >= content.offsetTop + content.offsetHeight) {
+            sidebar.style.position = 'absolute';
+            sidebar.style.top = (content.offsetHeight - sidebarHeight) + 'px';
+            sidebar.style.width = sidebarOriginalWidth + 'px';
+        } else {
+            sidebar.style.position = 'static';
+            sidebar.style.top = 'auto';
+            sidebar.style.width = 'auto';
+        }
+    });
+});
+</script>
+
+<a href="#home" data-scroll class="dmtop global-radius"><i class="fa fa-angle-up"></i></a>
+{% endblock %}
+
+
+

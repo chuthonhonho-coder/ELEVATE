@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% if note %}Nhận xét{% else %}Ghi chú mới{% endif %}</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'news/css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'news/css/add_article.css' %}">
+</head>
+<body>
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>
+            {% if session_user.role == "admin" %}
+                Trang admin
+            {% elif session_user.role == "poster" %}
+                Trang đăng bài
+            {% endif %}
+        </h2>
+
+        {% if session_user.role == "admin" %}
+            <a href="{% url 'admin_dashboard' %}">Quản lý User</a>
+            <a href="{% url 'poster_dashboard' %}">Quản lý Article</a>
+            <a href="{% url 'comment_dashboard' %}">Báo cáo Comment</a>
+        {% elif session_user.role == "poster" %}
+            <a href="{% url 'poster_dashboard' %}">Quản lý Article</a>
+        {% endif %}
+        <a href="{% url 'index' %}">Trang chủ</a>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="card">
+            <header class="form-header">
+                <h1>{% if note %}Nhận xét{% else %}Ghi chú mới{% endif %}</h1>
+            </header>
+
+            <!-- FORM NOTE -->
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="grid">
+
+                    <!-- LEFT COLUMN -->
+                    <div class="left-column">
+
+                        <div class="form-section">
+                            <label for="title">Tiêu đề *</label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="form-section">
+                            <label for="content">Nội dung *</label>
+                            {{ form.content }}
+                        </div>
+
+                        {% if session_user.role == "admin" %}
+                          <div class="form-section" style="text-align:center; margin-top:20px;">
+                          <button type="submit" class="btn-submit">Lưu ghi chú</button>
+                          </div>
+                        {% endif %}
+
+                        {% if note %}
+                        <div class="form-section">
+                            <p>Ngày tạo: {{ note.created_at }}</p>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <aside class="right-column">
+                        <!-- Bạn có thể thêm hình ảnh hoặc thông tin khác ở đây nếu muốn -->
+                    </aside>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

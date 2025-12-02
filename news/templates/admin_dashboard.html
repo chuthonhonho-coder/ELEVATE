@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang Admin</title>
+</head>
+{% load static %}
+    <link rel="stylesheet" href="{% static 'news/css/dashboard.css' %}">
+<body>
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Trang admin</h2>
+        <a href="{{ request.path }}">Quản lý User</a>
+        <a href="{% url 'poster_dashboard' %}">Quản lý Article</a>
+        <a href="{% url 'comment_dashboard' %}">Báo cáo Comment</a>
+        <a href="{% url 'index' %}">Trang chủ</a>
+        <a href="{% url 'logout' %}">Đăng xuất</a>
+
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+
+        <h1>Quản lý User</h1>
+
+        <!-- Users Section -->
+        <a href="/add_user/" class="btn btn-add">+ Thêm người dùng</a>
+        <!-- Dropdown lọc role -->
+    <div style="margin-bottom:20px; display:flex; gap:10px;">
+    <select id="filter-role">
+        <option value="">-- Chọn role --</option>
+        <option value="poster">Người đăng bài</option>
+        <option value="comment_mod">Quản lý bình luận</option>
+        <option value="admin">Quản trị viên</option>
+    </select>
+</div>
+
+<table id="user-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Họ và tên</th>
+            <th>Email</th>
+            <th>Vai trò</th>
+            <th>Trạng thái tài khoản</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr data-role="{{ user.role }}">  <!-- Thêm data-role ở đây -->
+            <td>{{ user.id }}</td>
+<td>
+    <a href="{% url 'profile' user.id %}" style="text-decoration: none">
+        {{ user.username }}
+    </a>
+</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.status }}</td>
+<td>
+    {% if user.status == "active" %}
+        <a href="{% url 'toggle_user_status' user.id %}" class="btn btn-edit">Tạm khóa</a>
+    {% else %}
+        <a href="{% url 'toggle_user_status' user.id %}" class="btn btn-edit">Mở khóa</a>
+    {% endif %}
+    <a href="{% url 'delete_user' user.id %}" class="btn btn-delete">Xóa</a>
+</td>
+
+
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">Chưa có người dùng nào</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+
+            <!-- Users Pagination -->
+            <div class="pagination-wrapper">
+                <ul>
+                    {% if users.has_previous %}
+                        <li><a href="?page={{ users.previous_page_number }}">&lt;</a></li>
+                    {% else %}
+                        <li><span class="disabled">&lt;</span></li>
+                    {% endif %}
+
+                    {% for i in users.paginator.page_range %}
+                        {% if i == users.number %}
+                            <li><span class="active">{{ i }}</span></li>
+                        {% else %}
+                            <li><a href="?page={{ i }}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if users.has_next %}
+                        <li><a href="?page={{ users.next_page_number }}">&gt;</a></li>
+                    {% else %}
+                        <li><span class="disabled">&gt;</span></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </section>
+    </div>
+</div>
+<style>
+    .btn 1{
+    display: inline-block;
+    min-width: 90px;  /* chiều rộng cố định */
+    text-align: center;
+    padding: 5px 10px;  /* padding đều cho tất cả */
+    font-size: 14px;    /* font chuẩn */
+}
+
+.btn-edit {
+    background-color: orange;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+.btn-success {
+    background-color: green;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+.btn-delete {
+    background-color: red;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const roleSelect = document.getElementById('filter-role');
+    const tableBody = document.getElementById('user-table').getElementsByTagName('tbody')[0];
+
+    function filterByRole() {
+        const role = roleSelect.value;
+        Array.from(tableBody.rows).forEach(row => {
+            row.style.display = (!role || row.dataset.role === role) ? '' : 'none';
+        });
+    }
+
+    roleSelect.addEventListener('change', filterByRole);
+});
+
+</script>
+</body>
+</html>

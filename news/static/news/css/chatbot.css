@@ -1,0 +1,147 @@
+/* ================= NÚT MỞ CHATBOT ================= */
+#chatbot-button {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background-color: #ff6a00;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  cursor: pointer;
+  font-size: 28px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: transform 0.3s, background 0.3s;
+  z-index: 9999; /* 🌟 đảm bảo luôn nổi trên mọi element */
+}
+
+#chatbot-button:hover {
+  transform: scale(1.1);
+  background-color: #ffa500;
+}
+
+/* ================= KHUNG CHAT ================= */
+#chatbot-window {
+  position: fixed;
+  bottom: 100px;  /* cách nút mở 75px */
+  right: 25px;
+  width: 340px;
+  height: 450px;
+  background: linear-gradient(160deg, #111, #222);
+  border: 2px solid #ff6a00;
+  border-radius: 16px;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+  font-family: "Poppins", sans-serif;
+  z-index: 9999; /* 🌟 nổi trên tất cả */
+  overflow: hidden;
+}
+
+/* Header chatbot */
+#chatbot-header {
+  background: #ff6a00;
+  color: white;
+  text-align: center;
+  padding: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#chatbot-close {
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+}
+
+/* Nội dung chat */
+#chatbot-messages {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  background: radial-gradient(circle at top left, #1c1c1c, #000);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Tin nhắn người dùng */
+.message.user {
+  align-self: flex-end;
+  background: #ff6a00;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 18px 18px 0 18px;
+  max-width: 75%;
+  word-wrap: break-word;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  animation: bounceIn 0.3s ease;
+}
+
+/* Tin nhắn bot */
+.message.bot {
+  align-self: flex-start;
+  background: #333;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 18px 18px 18px 0;
+  max-width: 75%;
+  word-wrap: break-word;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  animation: fadeIn 0.4s ease;
+}
+
+/* Khung nhập */
+#chatbot-input-area {
+  display: flex;
+  border-top: 1px solid #333;
+  background: #111;
+  padding: 10px;
+}
+#chatbot-input {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  outline: none;
+}
+#chatbot-send {
+  background: #ff6a00;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  margin-left: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+#chatbot-send:hover {
+  background: #ffa500;
+}
+
+/* ================= ANIMATION ================= */
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(5px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+@keyframes bounceIn {
+  0% {transform: scale(0.9); opacity: 0.5;}
+  100% {transform: scale(1); opacity: 1;}
+}
+
+/* ================= THANH CUỘN ================= */
+#chatbot-messages::-webkit-scrollbar {
+  width: 6px;
+}
+#chatbot-messages::-webkit-scrollbar-thumb {
+  background: #ff6a00;
+  border-radius: 3px;
+}
